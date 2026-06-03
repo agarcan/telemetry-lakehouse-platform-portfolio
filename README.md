@@ -1,4 +1,4 @@
-# Continuous Telemetry Lakehouse Platform
+# Industrial Telemetry Lakehouse Platform
 
 **Production-grade architectural patterns for turning noisy machine and IoT telemetry into trusted, governed, and cost-aware analytical data on Azure Databricks.**
 
