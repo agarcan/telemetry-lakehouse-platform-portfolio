@@ -275,7 +275,9 @@ Access can be provided on request for:
 - freelance or consulting evaluation
 - data engineering and platform engineering review
 
-To request access, please contact me through LinkedIn or email, as listed in my profile.
+To request access, please connect and send a message via LinkedIn:
+
+**[Request Access via LinkedIn](https://shorturl.at/5IBVy)**
 
 See the [Access Note](docs/access_note.md) for the public/private repository split and review model.
 
