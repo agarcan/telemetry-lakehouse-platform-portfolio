@@ -155,16 +155,7 @@ The most important metric in this analysis is:
 DBUs / 1M rows
 ```
 
-This normalizes compute consumption by generated data volume and makes different batch sizes comparable.
-
-| Rows | DBUs / 1M rows | Interpretation |
-|---:|---:|---|
-| 10K | ~81.3 | Very high per-row cost because fixed overhead dominates |
-| 100K | ~8.28 | Significant improvement as overhead is amortized |
-| 1M | ~1.06 | Strong efficiency improvement at medium scale |
-| 10M | ~0.183 | Best observed efficiency in the tested range |
-
-The dramatic decrease in DBUs per million rows shows that cost efficiency improves substantially as workload size grows.
+This normalizes compute consumption by generated data volume and makes different batch sizes comparable. The dramatic decrease in DBUs per million rows shows that cost efficiency improves substantially as workload size grows.
 
 ---
 

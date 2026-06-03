@@ -1,45 +1,68 @@
 # Continuous Telemetry Lakehouse Platform
 
-Production-grade architectural patterns for turning noisy machine and IoT telemetry into trusted, governed, and cost-aware analytical data on Azure Databricks.
+**Production-grade architectural patterns for turning noisy machine and IoT telemetry into trusted, governed, and cost-aware analytical data on Azure Databricks.**
 
-Modern factories, energy assets, logistics networks, vehicles, farms, and connected infrastructure are becoming continuously observable. This project demonstrates how telemetry data can be ingested, validated, quarantined, aggregated, governed, and measured with explicit attention to reliability, cost visibility, and EU/German data-platform expectations.
+Industrial and connected systems are becoming continuously observable. Machines, vehicles, energy assets, logistics fleets, agricultural equipment, and smart infrastructure all emit telemetry that must be processed reliably before it can support operational or analytical decisions.
+
+This portfolio project presents a reference blueprint for transforming raw telemetry signals into high-value analytical data: aggregated, governed, observable, and ready to support analytics, decision-making, and advanced ML or automation use cases.
+
+By design, the platform must be cost-aware, resilient to defective source data, structured for end-to-end governance, and observable enough to detect failures, bottlenecks, and improvement opportunities.
+
+These foundations are especially relevant in the German and EU market, where data platforms are evaluated through a stricter lens across domains such as:
+
+- Industry 4.0
+- Predictive maintenance
+- Smart energy
+- Logistics and fleet monitoring
+- Cybersecurity
+- Healthcare and medical devices
+- Automotive telemetry
+- Precision agriculture
+- Smart infrastructure and cities
+- Industrial IoT
+
+This repository gives an overview of the platform architecture, key engineering decisions, scaling results, and hardening boundary. The private implementation repository is available on request for technical review, interview discussion, or architecture walkthrough.
 
 ![Continuous Telemetry Lakehouse Platform architecture](assets/architecture.jpg)
 
 ---
 
-## Why Telemetry Platforms Matter
+## Contents
 
-Continuous telemetry is becoming a core workload for modern data platforms.
-
-Connected machines, infrastructure, vehicles, agricultural systems, and energy assets increasingly emit sensor signals that must be processed reliably and transformed into trusted operational data.
-
-This matters especially for:
-
-- Industry 4.0
-- predictive maintenance
-- smart energy
-- logistics and fleet monitoring
-- automotive telemetry
-- precision agriculture
-- smart infrastructure and cities
-- industrial IoT
-
-In these domains, operational decisions depend on telemetry that is timely, validated, governed, and cost-effective to process.
-
-In the German and EU market, telemetry platforms are also evaluated through a stricter lens: data sovereignty, auditability, governance, cost predictability, and operational resilience are architectural concerns, not afterthoughts.
-
-This portfolio project demonstrates the data-engineering foundations behind those requirements: governed storage, clear trust boundaries, quarantine isolation, incremental recomputation, observability, CI/CD validation, and cost-aware scaling analysis.
+- [Project at a Glance](#project-at-a-glance)
+- [Three Engineering Pillars](#three-engineering-pillars)
+- [Cost-Aware Scaling Results](#cost-aware-scaling-results)
+- [Architecture Highlights](#architecture-highlights)
+- [German and EU Market Alignment](#german-and-eu-market-alignment)
+- [Technology Stack](#technology-stack)
+- [Production-Grade Patterns and Hardening Boundary](#production-grade-patterns-and-hardening-boundary)
+- [Repository Access](#repository-access)
+- [Supporting Documentation](#supporting-documentation)
+- [Availability](#availability)
 
 ---
 
 ## Project at a Glance
 
-This project implements a production-style telemetry lakehouse on Azure Databricks using **Serverless Databricks Workflows**.
+The platform follows a medallion lakehouse pattern on **Azure Databricks** using **Serverless Databricks Workflows**.
 
-It simulates machine telemetry, lands raw sensor data in cloud storage, ingests it through a medallion architecture, validates records at the Silver trust boundary, quarantines invalid data, and incrementally maintains Gold analytical aggregates using Delta Change Data Feed.
+It simulates machine telemetry, lands raw data in cloud storage, ingests it through Bronze, validates it at the Silver trust boundary, quarantines invalid records, and incrementally maintains Gold analytical aggregates using Delta Change Data Feed.
 
-The project is not limited to a happy-path ingestion flow. The synthetic telemetry generator supports a range of realistic scenarios used to test reliability, validation behavior, and operational characterization:
+```text
+Synthetic telemetry
+        ↓
+Raw cloud storage
+        ↓
+Bronze ingestion
+        ↓
+Silver validation ──→ Quarantine
+        ↓
+Gold incremental aggregates
+        ↓
+Observability and cost attribution
+```
+
+The project is not limited to a happy-path ingestion flow. The synthetic telemetry generator supports scenarios such as:
 
 - clean telemetry batches
 - malformed or incomplete records
@@ -51,29 +74,23 @@ The project is not limited to a happy-path ingestion flow. The synthetic telemet
 - hot-asset skew
 - larger scaling batches for runtime and DBU analysis
 
-These scenarios make it possible to demonstrate how the platform behaves under imperfect data conditions, not only under ideal input assumptions.
+These scenarios make it possible to evaluate how the platform behaves under imperfect input conditions, not only under ideal assumptions.
 
-```text
-Synthetic Telemetry Generator
-        ↓
-ADLS Gen2 Raw Storage
-        ↓
-Bronze Auto Loader Ingestion
-        ↓
-Silver Validation and Quarantine
-        ↓
-Gold CDF Incremental Aggregations
-```
+For a deeper architecture overview, see the [Architecture Summary](docs/architecture_summary.md). For implementation trade-offs, see the [Engineering Decisions](docs/engineering_decisions.md).
 
-The platform is designed to demonstrate practical data-platform engineering rather than a minimal ingestion demo.
+---
 
-Full architecture decision records and detailed design documentation are available in the repository under:
+## Three Engineering Pillars
 
-```text
-docs/adr/
-docs/architecture.md
-docs/decisions.md
-```
+| Pillar | What the platform demonstrates |
+|---|---|
+| **Reliability** | Bronze permissive ingestion, Silver validation, quarantine containment, deduplication, malformed-data isolation, and Gold output sanity checks |
+| **Scale and Cost Awareness** | Serverless Databricks Workflows, Delta Change Data Feed, impacted-key recomputation, system-table DBU attribution, scaling experiments, and batch-size efficiency analysis |
+| **Governance and Delivery Discipline** | Unity Catalog managed tables, external locations, storage credentials, Terraform infrastructure, Databricks Asset Bundles, GitHub Actions CI/CD, and a summary of architecture decision records (ADRs) |
+
+These pillars shape the project: reliability defines how untrusted input is contained, scale and cost awareness define how processing behavior is measured, and governance and delivery discipline define how the platform is structured for controlled, reviewable, and repeatable delivery.
+
+Related documentation: [Architecture Summary](docs/architecture_summary.md), [Scaling Summary](docs/scaling_summary.md), [Engineering Decisions](docs/engineering_decisions.md), and [Hardening Boundary](docs/hardening_boundary.md).
 
 ---
 
@@ -88,83 +105,111 @@ Scaling experiments evaluate runtime and DBU behavior across increasing row volu
 | 1M | ~3.55 min | ~1.062 | ~1.06 |
 | 10M | ~5.58 min | ~1.826 | ~0.183 |
 
-Across the tested range, data volume increases by three orders of magnitude, while workflow runtime increases by less than 2x. DBUs per million rows decrease dramatically, from ~81.3 to ~0.183, showing that larger batches amortize serverless and orchestration overhead.
+Across the tested range, data volume increases by three orders of magnitude while workflow runtime increases by less than 2x.
+
+DBUs per million rows decrease from **~81.3 to ~0.183**, showing that larger batches amortize fixed serverless and orchestration overhead much more efficiently.
 
 ![Scaling analysis: workflow runtime and DBU efficiency by data volume](assets/plots/presentation_cost_efficiency_plot.png)
 
-**Main interpretation:** fixed serverless and orchestration overhead dominates small runs, while larger batches achieve vastly better economies of scale — reducing DBU consumption from **~81.3 to ~0.183 DBUs per million rows**, a **>400x improvement in per-row compute efficiency**.
+The main takeaway is that small telemetry batches are dominated by fixed platform overhead, while larger batches achieve substantially better per-row compute efficiency.
 
----
-
-## Three Engineering Pillars
-
-| Pillar | Platform evidence |
-|---|---|
-| **Reliability** | Bronze permissive ingestion, Silver trust boundary, validation, deduplication, quarantine containment, malformed-data blast-radius reduction, Gold output sanity checks |
-| **Scale and Cost Awareness** | Serverless Databricks Workflows, CDF-driven impacted-key recomputation, Silver-to-Gold observability, system-table DBU attribution, scaling experiments, batch-size efficiency analysis |
-| **Governance and Delivery** | Unity Catalog managed Delta tables, external locations, storage credentials, Terraform infrastructure, Databricks Asset Bundles, GitHub Actions CI/CD, ADR documentation |
+This is a portfolio-scale cost and performance analysis, not a universal Databricks benchmark. The detailed methodology, metric definitions, caveats, and interpretation are documented in the [Scaling Summary](docs/scaling_summary.md).
 
 ---
 
 ## Architecture Highlights
 
-### Bronze: robust ingestion
+The architecture diagram above shows the end-to-end platform flow. This section summarizes the main responsibilities of each layer.
+
+For the complete architecture overview, see the [Architecture Summary](docs/architecture_summary.md).
+
+### Bronze: preserve first, interpret later
 
 Bronze ingests raw telemetry incrementally and permissively using Databricks Auto Loader.
 
-Its role is to preserve incoming data and ingestion metadata without prematurely rejecting records that may require inspection.
+Its role is to preserve incoming records, ingestion metadata, and source context before making strict assumptions about analytical validity. Metadata columns such as `_source_file` help trace records back to their landing files, while rescued-data handling, such as `_rescued_data`, keeps unexpected or schema-drifted fields available for later inspection instead of losing them during ingestion.
 
-### Silver: trust boundary
+This makes Bronze a robust landing layer: it captures what arrived, where it came from, and what could not yet be cleanly interpreted.
 
-Silver validates incoming telemetry and separates trusted records from invalid or suspicious records.
+### Silver: establish the trust boundary
 
-Invalid records are written to quarantine rather than silently dropped or allowed into downstream aggregates.
+Silver is where telemetry becomes trusted analytical input.
 
-This protects analytical outputs and improves reliability by preventing malformed input from failing the whole pipeline.
+Records are validated, standardized, and deduplicated. Invalid or suspicious records are routed to quarantine instead of being silently dropped or allowed into downstream aggregates.
 
-### Gold: CDF-driven incremental recomputation
+This protects analytical outputs and improves operational resilience by preventing source defects from propagating into curated tables or causing downstream processing failures. Quarantine also preserves a traceable record of rejected or suspicious telemetry, which supports auditability, diagnostics, and future remediation workflows.
+
+### Gold: recompute only what changed
 
 Gold uses Delta Change Data Feed from trusted Silver tables to identify impacted aggregation keys.
 
-For impacted keys, Gold recomputes aggregates from the current Silver state rather than aggregating only CDF rows.
+For those keys, Gold recomputes aggregates from the current Silver state rather than simply aggregating the incoming change rows.
 
 This supports inserts, updates, deletes, grouping-key changes, and idempotent incremental maintenance.
 
-### Gold output quality checks
+Idempotency matters because the same change range can be replayed without creating duplicate or inconsistent Gold outputs. That makes recovery, correction workflows, and operational reruns safer.
 
-Silver validation protects against invalid incoming telemetry.
+A simplified view of the Gold recomputation pattern:
 
-Gold output sanity checks protect against transformation-logic defects, such as duplicate aggregate keys, impossible count relationships, or ratio metrics outside expected bounds.
+```text
+Silver changes detected by CDF
+        ↓
+Find impacted asset/time aggregation keys
+        ↓
+Re-read current trusted Silver records for those keys
+        ↓
+Recompute Gold aggregates
+        ↓
+Merge corrected results into Gold tables
+```
 
-The resulting quality records are persisted through the observability layer.
+The design trade-off behind this pattern is discussed in the [Engineering Decisions](docs/engineering_decisions.md), especially the choice to recompute Gold from trusted Silver state instead of applying CDF deltas directly to aggregates.
 
-### Observability layer
+### Gold quality checks: validate the outputs too
 
-The observability layer records Silver-to-Gold run status, runtime, CDF version bounds, impacted-key counts, recomputation impact density, event-lag/SLA indicators, and Gold table storage snapshots. Gold quality-check results are also persisted there, while Databricks system tables complement the custom metrics with workflow-level runtime and DBU attribution.
+Input validation is not enough. Transformation logic can also introduce defects.
 
-### Serverless-aligned table optimization
+Gold sanity checks look for issues such as duplicate aggregate keys, impossible count relationships, or ratio metrics outside expected bounds. The results are persisted through the observability layer.
 
-Gold table layout uses liquid clustering instead of static partitioning or Z-Ordering and, where available, predictive optimization.
+### Observability: make platform behavior reviewable
 
-This aligns the project with Unity Catalog managed tables, Serverless Databricks Workflows, and Databricks-managed optimization capabilities.
+Observability turns pipeline execution from a black box into something that can be reviewed, debugged, and improved.
+
+The observability layer captures platform-specific run metrics, including:
+
+- Silver-to-Gold run status
+- runtime
+- CDF version bounds
+- impacted-key counts
+- recomputation impact density
+- event-lag and SLA indicators
+- Gold quality-check results
+- Gold table storage snapshots
+
+Making this operational data available helps reviewers and operators understand whether the platform is healthy, which change ranges were processed, how much data was recomputed, whether freshness expectations were breached, and where cost or reliability improvements may be needed.
+
+Databricks system tables complement these custom metrics with workflow-level runtime and DBU attribution.
+
+The observability scope and its current boundaries are described in more detail in the [Architecture Summary](docs/architecture_summary.md), [Scaling Summary](docs/scaling_summary.md), and [Hardening Boundary](docs/hardening_boundary.md).
 
 ---
 
 ## German and EU Market Alignment
 
-This project is aligned with data-platform concerns commonly relevant in the German and EU industrial and infrastructure market.
+This project is aligned with data-platform concerns commonly relevant in the German and EU industrial, infrastructure, and regulated-market context.
 
-| Market requirement | Platform-oriented response |
+| Market concern | Platform-oriented response |
 |---|---|
-| Data sovereignty and governance | Unity Catalog, managed Delta tables, external locations, explicit storage boundaries, and explicit alignment with data residency boundaries through Azure regional pinning |
-| EU data residency | Architecture can be deployed with storage, workspace, managed tables, and access governance constrained to approved Azure regions |
-| Auditability and documentation | Quarantine retention, ADRs, setup documentation, workflow metrics, CDF version bounds, and quality result tables |
+| Data sovereignty, residency, and governance | Unity Catalog, managed Delta tables, external locations, storage credentials, explicit storage boundaries, and deployment alignment with approved Azure regions |
+| Auditability | Quarantine retention, documented decisions, setup documentation, workflow metrics, CDF version bounds, and quality-result tables |
 | Operational resilience | Malformed-data containment, Silver trust boundary, Gold output sanity checks, failed-run metrics, and controlled reprocessing design |
-| Cost predictability | System-table DBU attribution, run-label-based experiment tracking, and scaling analysis |
-| Operational accountability | Run metrics, quality results, CDF version bounds, and documented design decisions support technical review and troubleshooting |
+| Cost predictability | Databricks system-table DBU attribution, run-label-based experiment tracking, and scaling analysis |
+| Operational accountability | Run metrics, quality results, CDF version bounds, and documented design decisions for troubleshooting and review |
 | Industrial scalability | Batch-size and serverless cost-efficiency analysis over increasing telemetry volumes |
 
-The project intentionally stops short of claiming full production security or compliance certification. Private networking, sovereign-cloud deployment, enterprise secrets management, full IAM design, incident response, and formal compliance validation are documented as future enterprise-scope concerns rather than implemented portfolio features.
+The project intentionally stops short of claiming full production security or compliance certification. Enterprise hardening topics are documented separately as future production-scope concerns.
+
+See the [Hardening Boundary](docs/hardening_boundary.md) for the detailed boundary between implemented portfolio scope and future enterprise hardening topics.
 
 ---
 
@@ -191,7 +236,7 @@ The project intentionally stops short of claiming full production security or co
 
 ## Production-Grade Patterns and Hardening Boundary
 
-This project demonstrates production-grade architectural patterns for telemetry lakehouse engineering.
+This project demonstrates **production-grade architectural patterns** for telemetry lakehouse engineering.
 
 It does not claim to be a fully production-hardened enterprise deployment.
 
@@ -200,40 +245,54 @@ The implementation focuses on:
 - medallion lakehouse architecture
 - data-quality enforcement
 - quarantine isolation
-- incremental processing from Bronze to Silver, followed by CDF-driven Gold recomputation
+- incremental Bronze-to-Silver processing
+- CDF-driven Gold recomputation
 - Gold output sanity checks
 - Silver-to-Gold operational observability
 - Databricks system-table cost attribution
-- Unity Catalog governance
+- Unity Catalog governance patterns
 - CI/CD validation
 - infrastructure-as-code and bundle-based deployment patterns
 
-The following areas are intentionally outside the current portfolio implementation:
+Enterprise topics such as private networking, full IAM design, enterprise secrets management, incident response, automated alerting, compliance validation, disaster recovery automation, and real-time device streaming are intentionally documented as outside the current portfolio implementation.
 
-| Hardening area | Why it is out of scope here |
-|---|---|
-| Private networking and secure workspace isolation | Requires enterprise network design, private endpoints, firewall policy, and organization-specific cloud controls |
-| Bastion or private access patterns | Depends on target enterprise access model and security operations requirements |
-| Enterprise-grade secrets management | Requires integration with organization-approved vaults, rotation policies, and access workflows |
-| Full identity and access management design | Requires real user groups, service principals, least-privilege matrices, and enterprise identity-provider integration |
-| Environment promotion across dev, test, and production | Requires multi-environment account structure, release governance, and promotion controls |
-| Production incident response workflows | Requires organizational on-call processes, alert routing, runbooks, and incident ownership |
-| Automated alerting and notification workflows | Requires threshold design, escalation policies, notification channels, and operational ownership |
-| Automated security scanning and compliance controls | Requires security baseline definitions, compliance tooling, and formal risk acceptance |
-| Disaster recovery automation beyond documented design considerations | Requires RPO/RTO targets, backup policy, cross-region design, and failover testing |
-| Snapshot-pinned consistency between CDF read and Silver reread | Left as a hardening topic to keep the implementation focused on core eventual-consistency mechanics rather than high-frequency concurrent-write isolation |
-| Real-time device streaming ingestion | Out of scope because telemetry is simulated through generated files manually landed in ADLS raw; the project focuses on lakehouse ingestion, validation, quarantine, CDF recomputation, observability, and cost analysis rather than MQTT, Kafka, Event Hubs, or device-gateway integration |
+This boundary is intentional: the project focuses on demonstrating the data-platform mechanics that are most relevant for portfolio review while avoiding claims of full enterprise production readiness.
 
-This boundary is intentional. The project focuses on demonstrating the data-platform mechanics that are most relevant for portfolio review: ingestion reliability, trust boundaries, incremental recomputation, observability, deployment structure, governance, and cost attribution.
+See the [Hardening Boundary](docs/hardening_boundary.md) for the detailed boundary between implemented portfolio scope and future enterprise hardening topics.
 
 ---
 
-## Access and Review
+## Repository Access
 
-This landing page is intended for initial portfolio review before granting access to the private implementation repository.
+This public repository is intended for initial portfolio review.
 
-The full repository contains implementation details, including Databricks workflows, PySpark modules, Unity Catalog setup scripts, Terraform infrastructure configuration, architecture decision records, experiment code, tests, and deployment configuration.
+The private implementation repository contains the full project implementation, including Databricks workflows, PySpark modules, Unity Catalog setup scripts, Terraform configuration, architecture decision records, experiment code, tests, and deployment configuration.
 
-Repository access can be provided on request for technical review, interview discussion, freelance evaluation, or architecture walkthrough.
+Access can be provided on request for:
+
+- technical interview discussion
+- architecture walkthroughs
+- freelance or consulting evaluation
+- data engineering and platform engineering review
+
+To request access, please contact me through LinkedIn or email, as listed in my profile.
+
+See the [Access Note](docs/access_note.md) for the public/private repository split and review model.
+
+---
+
+## Supporting Documentation
+
+| Document | Purpose |
+|---|---|
+| [Access Note](docs/access_note.md) | Explains the public/private repository split, access-on-request model, and suggested review path |
+| [Architecture Summary](docs/architecture_summary.md) | Describes the medallion architecture, data flow, layer responsibilities, governance model, deployment model, and design boundaries |
+| [Scaling Summary](docs/scaling_summary.md) | Documents the scaling methodology, runtime and DBU results, metric definitions, interpretation, and caveats |
+| [Engineering Decisions](docs/engineering_decisions.md) | Summarizes selected engineering decisions, alternatives considered, and trade-offs behind the implementation |
+| [Hardening Boundary](docs/hardening_boundary.md) | Distinguishes production-grade patterns demonstrated in the portfolio from future enterprise hardening topics |
+
+---
+
+## Availability
 
 Available for data engineering, platform engineering, analytics engineering, and data-platform consulting opportunities.
