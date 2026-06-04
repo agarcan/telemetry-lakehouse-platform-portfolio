@@ -96,7 +96,22 @@ Related documentation: [Architecture Summary](docs/architecture_summary.md), [Sc
 
 ## Cost-Aware Scaling Results
 
-Scaling experiments evaluate runtime and DBU behavior across increasing row volumes.
+Telemetry platforms must process data correctly, but they also need predictable cost behavior as data volume grows.
+
+Consequently, scaling experiments were carried out where the same platform workflow was executed against increasingly large synthetic telemetry batches to measure:
+
+- workflow runtime
+- DBU consumption
+- DBUs per million rows
+- the effect of fixed serverless and orchestration overhead at different batch sizes
+
+Each experiment run used a controlled generated input size: 10K, 100K, 1M, and 10M rows. In these runs, varying the number of raw input files did not show a clear effect on the measured scaling pattern.
+
+Before each scaling run, the relevant platform tables and streaming checkpoints were reset so that each scenario started from a comparable clean state.
+
+Runtime was derived from Lakeflow job run timeline records, while DBU consumption was derived from Databricks billing usage records. Individual experiments were identified using a workflow-level `run_label` parameter, which made it possible to attribute Databricks system-table runtime and billing records back to the corresponding experiment.
+
+### Results
 
 | Rows | Runtime | DBUs | DBUs / 1M rows |
 |---:|---:|---:|---:|
@@ -114,6 +129,7 @@ DBUs per million rows decrease from **~81.3 to ~0.183**, showing that larger bat
 The main takeaway is that small telemetry batches are dominated by fixed platform overhead, while larger batches achieve substantially better per-row compute efficiency.
 
 This is a portfolio-scale cost and performance analysis, not a universal Databricks benchmark. The detailed methodology, metric definitions, caveats, and interpretation are documented in the [Scaling Summary](docs/scaling_summary.md).
+
 
 ---
 
